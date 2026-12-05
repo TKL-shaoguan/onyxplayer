@@ -1,0 +1,17 @@
+#!/usr/bin/env xdg-open
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Onyx Player
+Name[zh_CN]=Onyx 播放器
+GenericName=Media Player
+GenericName[zh_CN]=媒体播放器
+Comment=Native Linux audio/video player written in Rust
+Comment[zh_CN]=Rust 编写的 Linux 原生音视频播放器
+Exec=onyx %F
+Icon=media-playback-start
+Terminal=false
+Categories=AudioVideo;Player;Video;Audio;
+MimeType=video/mp4;video/x-matroska;video/x-msvideo;video/x-flv;video/quicktime;video/mp2t;video/webm;audio/mpeg;audio/flac;audio/x-wav;audio/ogg;audio/mp4;application/x-mpegURL;audio/x-mpegurl;
+Keywords=video;audio;player;media;subtitle;
+StartupNotify=true

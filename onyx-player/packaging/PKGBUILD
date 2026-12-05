@@ -1,0 +1,66 @@
+# Arch Linux (CachyOS) packaging for Onyx Player.
+# Build from the source tarball generated next to this file:
+#   tar --create --gzip --file=onyx-player-$pkgver.tar.gz \
+#       --exclude="./target" --exclude="./.bench" --exclude="./.cargo" \
+#       --transform="s,^\.,onyx-player-$pkgver," -C <project-root> .
+#   makepkg
+pkgname=onyx-player
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Native Linux local audio/video player written in Rust'
+arch=('x86_64')
+license=('MIT' 'Apache-2.0')
+depends=(
+  'ffmpeg'
+  'alsa-lib'
+  'libx11'
+  'libxkbcommon'
+  'wayland'
+  'mesa'
+  'gcc-libs'
+  'glibc'
+)
+makedepends=(
+  'rust'
+  'clang'
+  'pkgconf'
+  'ffmpeg'
+  'alsa-lib'
+  'libx11'
+  'libxkbcommon'
+  'wayland'
+  'mesa'
+)
+optdepends=(
+  'dav1d: native AV1 decoder (runtime dlopen; falls back to FFmpeg)'
+  'noto-fonts-cjk: Chinese interface font'
+  'adwaita-icon-theme: icon for the desktop entry'
+)
+source=("$pkgname-$pkgver.tar.gz")
+sha256sums=('fb6bbf343fe317ea3d913f5e900040e24a32eb7d66b13a70390f0283aa290658')
+
+build() {
+  cd "$srcdir/$pkgname-$pkgver"
+
+  # ffmpeg-sys-next uses bindgen, which needs libclang at build time.
+  # pkg-config (pkgconf) locates the system libav* libraries.
+  cargo build --release --locked
+}
+
+check() {
+  cd "$srcdir/$pkgname-$pkgver"
+  cargo test --locked
+}
+
+package() {
+  cd "$srcdir/$pkgname-$pkgver"
+
+  install -Dm755 target/release/onyx "$pkgdir/usr/bin/onyx"
+  install -Dm644 packaging/onyx.desktop \
+    "$pkgdir/usr/share/applications/onyx.desktop"
+
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+  for doc in ARCHITECTURE FEATURES HOTKEYS; do
+    install -Dm644 "docs/$doc.md" "$pkgdir/usr/share/doc/$pkgname/$doc.md"
+  done
+}
